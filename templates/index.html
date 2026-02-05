@@ -1,0 +1,312 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Web & YouTube Scraper - Flask App</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+        
+        .container {
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            padding: 50px;
+            max-width: 700px;
+            width: 100%;
+        }
+        
+        h1 {
+            color: #333;
+            margin-bottom: 10px;
+            text-align: center;
+            font-size: 2.5em;
+        }
+        
+        .subtitle {
+            text-align: center;
+            color: #666;
+            margin-bottom: 30px;
+            font-size: 14px;
+        }
+        
+        .form-group {
+            margin-bottom: 20px;
+        }
+        
+        label {
+            display: block;
+            margin-bottom: 8px;
+            color: #555;
+            font-weight: 600;
+            font-size: 14px;
+        }
+        
+        input[type="text"],
+        input[type="url"],
+        select {
+            width: 100%;
+            padding: 14px;
+            border: 2px solid #ddd;
+            border-radius: 8px;
+            font-size: 14px;
+            transition: all 0.3s;
+            font-family: inherit;
+        }
+        
+        input[type="text"]:focus,
+        input[type="url"]:focus,
+        select:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+        
+        .options-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+        }
+        
+        button {
+            width: 100%;
+            padding: 14px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s;
+            margin-top: 10px;
+        }
+        
+        button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 25px rgba(102, 126, 234, 0.4);
+        }
+        
+        button:active {
+            transform: translateY(0);
+        }
+        
+        .result {
+            margin-top: 30px;
+            padding: 25px;
+            background: #f5f7fa;
+            border-left: 5px solid #667eea;
+            border-radius: 8px;
+            display: none;
+            animation: slideIn 0.3s ease-in-out;
+        }
+        
+        .result.show {
+            display: block;
+        }
+        
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateY(-10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        
+        .result h2 {
+            color: #333;
+            margin-bottom: 15px;
+            font-size: 18px;
+            border-bottom: 2px solid #667eea;
+            padding-bottom: 10px;
+        }
+        
+        .result-content {
+            color: #555;
+            line-height: 1.8;
+            word-break: break-word;
+        }
+        
+        .youtube-info {
+            background: white;
+            border-left: 4px solid #FF0000;
+            padding: 15px;
+            border-radius: 5px;
+            margin: 10px 0;
+        }
+        
+        .youtube-info h3 {
+            color: #FF0000;
+            margin-bottom: 10px;
+        }
+        
+        .youtube-info p {
+            margin: 8px 0;
+            color: #666;
+        }
+        
+        .info-badges {
+            display: flex;
+            gap: 10px;
+            margin-top: 15px;
+            flex-wrap: wrap;
+        }
+        
+        .badge {
+            background: #667eea;
+            color: white;
+            padding: 5px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: bold;
+        }
+        
+        .success {
+            border-left-color: #10B981;
+        }
+        
+        .error {
+            border-left-color: #EF4444;
+            background: #FEE2E2;
+        }
+        
+        .error .result-content {
+            color: #DC2626;
+        }
+        
+        .loading {
+            text-align: center;
+            color: #667eea;
+            font-weight: bold;
+        }
+        
+        .help-section {
+            background: #EFF6FF;
+            border-left: 4px solid #3B82F6;
+            padding: 20px;
+            margin-top: 25px;
+            border-radius: 8px;
+            display: none;
+        }
+        
+        .help-section.show {
+            display: block;
+        }
+        
+        .help-section h3 {
+            color: #1E40AF;
+            margin-top: 0;
+            margin-bottom: 12px;
+            font-size: 16px;
+        }
+        
+        .help-section ul {
+            margin: 10px 0;
+            padding-left: 20px;
+            color: #1F2937;
+            font-size: 14px;
+            line-height: 1.8;
+        }
+        
+        .help-section li {
+            margin: 8px 0;
+        }
+        
+        .help-tip {
+            background: #DBEAFE;
+            border-radius: 4px;
+            padding: 12px;
+            margin: 10px 0;
+            font-size: 13px;
+            color: #0C4A6E;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🌐 Web Scraper</h1>
+        <p class="subtitle">Scrape websites and YouTube videos</p>
+        
+        <form method="POST">
+            <div class="form-group">
+                <label for="url">Enter URL:</label>
+                <input 
+                    type="url" 
+                    id="url" 
+                    name="url" 
+                    placeholder="https://example.com or https://youtube.com/watch?v=..." 
+                    required
+                >
+            </div>
+            
+            <div class="form-group">
+                <label for="scrape_type">Scraping Method:</label>
+                <select id="scrape_type" name="scrape_type">
+                    <option value="auto">Auto-Detect</option>
+                    <option value="static">Static Content (Fast)</option>
+                    <option value="dynamic">Dynamic Content (Slow, JS Enabled)</option>
+                </select>
+            </div>
+            
+            <button type="submit">🚀 Start Scraping</button>
+        </form>
+        
+        {% if result %}
+        <div class="result show {% if '❌' in result or 'Error' in result %}error{% else %}success{% endif %}">
+            <h2>✨ Results:</h2>
+            <div class="result-content">
+                {{ result | safe }}
+            </div>
+            <div class="info-badges">
+                {% if '🎬' in result %}
+                    <span class="badge">YouTube</span>
+                {% endif %}
+                {% if '✅' in result %}
+                    <span class="badge">Success</span>
+                {% else %}
+                    <span class="badge">Warning</span>
+                {% endif %}
+            </div>
+        </div>
+        
+        {% if 'Bot Detection' in result or 'bot' in result.lower() %}
+        <div class="help-section show">
+            <h3>💡 YouTube Bot Detection - Quick Solutions</h3>
+            <ul>
+                <li><strong>Wait a few minutes</strong> - YouTube's block is usually temporary (5-10 mins)</li>
+                <li><strong>Try a different network</strong> - Switch WiFi or use mobile data</li>
+                <li><strong>Space out requests</strong> - Don't try multiple videos in quick succession</li>
+                <li><strong>Use web browser directly</strong> - Visit YouTube.com in your browser instead</li>
+            </ul>
+            <div class="help-tip">
+                <strong>ℹ️ Why this happens:</strong> YouTube blocks automated requests to protect their platform. This is normal and temporary.
+            </div>
+        </div>
+        {% endif %}
+        {% endif %}
+        
+        <div class="help-section">
+            <div class="help-tip" style="margin-top: 0;">
+                <strong>📌 Tip:</strong> Try this test URL: <code style="background: white; padding: 2px 6px;">https://www.youtube.com/watch?v=jNQXAC9IVRw</code> (usually works)
+            </div>
+        </div>
+    </div>
+</body>
+</html>
